@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เกมจับคู่สัตว์ - Animal Memory Game | WD</title>
+    <title>เกมจับคู่สัตว์ 3 ด่าน - Animal Memory Game | WD</title>
     <style>
         * {
             margin: 0;
@@ -22,7 +22,7 @@
         }
 
         .container {
-            max-width: 1000px;
+            max-width: 1200px;
             width: 100%;
             background: white;
             border-radius: 20px;
@@ -69,6 +69,48 @@
             text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
         }
 
+        .level-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .level-badge {
+            font-size: 32px;
+            font-weight: bold;
+            color: #e65100;
+        }
+
+        .level-progress {
+            flex: 1;
+            margin: 0 20px;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.5);
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
         .stats {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -98,8 +140,8 @@
 
         .game-board {
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 15px;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
             margin: 30px 0;
             perspective: 1000px;
         }
@@ -132,18 +174,18 @@
             width: 100%;
             height: 100%;
             backface-visibility: hidden;
-            border-radius: 15px;
+            border-radius: 10px;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 64px;
+            font-size: 36px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
 
         .card-front {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            font-size: 48px;
+            font-size: 32px;
         }
 
         .card-back {
@@ -204,21 +246,6 @@
             cursor: not-allowed;
         }
 
-        .difficulty {
-            text-align: center;
-            margin: 20px 0;
-        }
-
-        .difficulty button {
-            padding: 10px 25px;
-            font-size: 16px;
-            margin: 5px;
-        }
-
-        .difficulty button.active {
-            background: #28a745;
-        }
-
         .modal {
             display: none;
             position: fixed;
@@ -247,7 +274,9 @@
             padding: 50px;
             border-radius: 20px;
             text-align: center;
-            max-width: 500px;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
             animation: scaleUp 0.3s ease;
         }
 
@@ -303,44 +332,6 @@
             margin-right: 10px;
         }
 
-        @media (max-width: 768px) {
-            .game-board {
-                grid-template-columns: repeat(4, 1fr);
-                gap: 10px;
-            }
-
-            h1 {
-                font-size: 28px;
-            }
-
-            .card-front,
-            .card-back {
-                font-size: 48px;
-            }
-
-            .container {
-                padding: 20px;
-            }
-
-            .wd-logo {
-                font-size: 24px;
-                top: 20px;
-                right: 20px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .game-board {
-                grid-template-columns: repeat(4, 1fr);
-                gap: 8px;
-            }
-
-            .card-front,
-            .card-back {
-                font-size: 32px;
-            }
-        }
-
         .combo-meter {
             text-align: center;
             margin: 20px 0;
@@ -374,12 +365,127 @@
         .best-score {
             text-align: center;
             padding: 15px;
-            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
             border-radius: 10px;
             margin-bottom: 20px;
             font-size: 18px;
             font-weight: bold;
-            color: #e65100;
+            color: #1565c0;
+        }
+
+        .level-complete-banner {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .level-complete-banner h3 {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .level-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .level-stat-item {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 1024px) {
+            .game-board {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-board {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 8px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .card-front,
+            .card-back {
+                font-size: 24px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .wd-logo {
+                font-size: 24px;
+                top: 20px;
+                right: 20px;
+            }
+
+            .level-info {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .level-progress {
+                width: 100%;
+                margin: 15px 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-board {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 5px;
+            }
+
+            .card-front,
+            .card-back {
+                font-size: 20px;
+            }
+        }
+
+        .game-over-stats {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .game-over-stats h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .game-over-stats table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .game-over-stats td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .game-over-stats td:first-child {
+            font-weight: bold;
+            color: #666;
+        }
+
+        .game-over-stats td:last-child {
+            text-align: right;
+            color: #667eea;
+            font-weight: bold;
         }
     </style>
 </head>
@@ -388,8 +494,25 @@
 
     <div class="container">
         <div class="header">
-            <h1>🐾 เกมจับคู่สัตว์</h1>
-            <div class="subtitle">Animal Memory Matching Game - Western Digital</div>
+            <h1>🐾 เกมจับคู่สัตว์ 3 ด่าน</h1>
+            <div class="subtitle">40 คู่สัตว์น่ารัก - Animal Memory Adventure | Western Digital</div>
+        </div>
+
+        <div class="level-info">
+            <div class="level-badge" id="levelBadge">
+                🌟 ด่าน 1/3
+            </div>
+            <div class="level-progress">
+                <div style="font-weight: bold; color: #e65100; margin-bottom: 5px;" id="levelTitle">
+                    ด่าน 1: สัตว์บก (10 คู่)
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%;">0%</div>
+                </div>
+            </div>
+            <div style="font-size: 24px; font-weight: bold; color: #e65100;">
+                🏆 <span id="totalGameScore">0</span>
+            </div>
         </div>
 
         <div class="best-score" id="bestScore" style="display: none;">
@@ -402,7 +525,7 @@
                 <div class="stat-value" id="timer">00:00</div>
             </div>
             <div class="stat-card">
-                <div class="stat-label">🏆 คะแนน</div>
+                <div class="stat-label">🎯 คะแนนด่าน</div>
                 <div class="stat-value" id="score">0</div>
             </div>
             <div class="stat-card">
@@ -410,7 +533,7 @@
                 <div class="stat-value" id="matched">0/10</div>
             </div>
             <div class="stat-card">
-                <div class="stat-label">🎯 ความแม่นยำ</div>
+                <div class="stat-label">📊 ความแม่นยำ</div>
                 <div class="stat-value" id="accuracy">100%</div>
             </div>
         </div>
@@ -433,60 +556,174 @@
             <button onclick="showHint()" class="hint-button" id="hintBtn">
                 💡 ใบ้ (เหลือ <span id="hintCount">3</span>)
             </button>
-        </div>
-
-        <div class="difficulty">
-            <strong>ระดับความยาก:</strong>
-            <button onclick="setDifficulty('easy')" class="active" id="easyBtn">😊 ง่าย</button>
-            <button onclick="setDifficulty('medium')" id="mediumBtn">🤔 ปานกลาง</button>
-            <button onclick="setDifficulty('hard')" id="hardBtn">😈 ยาก</button>
+            <button onclick="resetProgress()" class="danger">
+                🔄 เริ่มใหม่ทั้งหมด
+            </button>
         </div>
 
         <div class="instructions">
             <h3>📋 วิธีเล่น:</h3>
             <ul>
+                <li><strong>3 ด่าน ความยากเพิ่มขึ้นทุกด่าน!</strong></li>
+                <li><strong>ด่าน 1:</strong> สัตว์บก (10 คู่) - เวลา 3 นาที</li>
+                <li><strong>ด่าน 2:</strong> สัตว์น้ำ (12 คู่) - เวลา 4 นาที + การ์ดมากขึ้น</li>
+                <li><strong>ด่าน 3:</strong> สัตว์ทั้งหมด (18 คู่) - เวลา 5 นาที + การ์ดสลับที่</li>
                 <li>คลิกเปิดการ์ดทีละ 2 ใบเพื่อหาคู่สัตว์ที่ตรงกัน</li>
-                <li>จับคู่ได้ถูก = ได้คะแนน 🎉, ผิด = ลดคะแนน 😢</li>
-                <li>จับคู่ติดต่อกัน = Combo! คูณคะแนนเพิ่ม 🔥</li>
-                <li>จับคู่ให้ครบทั้ง 10 คู่ให้เร็วที่สุด</li>
-                <li><strong>ระดับความยาก:</strong>
-                    <ul style="margin-top: 5px; padding-left: 20px;">
-                        <li>😊 ง่าย: ไม่จำกัดเวลา, ได้ 100 คะแนน/คู่</li>
-                        <li>🤔 ปานกลาง: จำกัด 3 นาที, ได้ 150 คะแนน/คู่</li>
-                        <li>😈 ยาก: จำกัด 2 นาที, การ์ดสลับที่, ได้ 200 คะแนน/คู่</li>
-                    </ul>
-                </li>
+                <li>จับคู่ถูก = ได้คะแนน 🎉, ผิด = ลดคะแนน 😢</li>
+                <li>Combo ต่อเนื่อง = คูณคะแนน! 🔥</li>
+                <li>ผ่านทั้ง 3 ด่านเพื่อเป็นแชมป์!</li>
             </ul>
         </div>
     </div>
 
-    <!-- Victory Modal -->
-    <div id="victoryModal" class="modal">
+    <!-- Level Complete Modal -->
+    <div id="levelCompleteModal" class="modal">
         <div class="modal-content">
-            <h2>🎉 ยินดีด้วย!</h2>
-            <div class="star-rating" id="starRating">⭐⭐⭐</div>
-            <p style="font-size: 24px; margin: 20px 0;">
-                <strong>คุณจับคู่สัตว์ครบทุกตัวแล้ว!</strong>
-            </p>
-            <p><strong>⏱️ เวลาที่ใช้:</strong> <span id="finalTime">00:00</span></p>
-            <p><strong>🏆 คะแนนรวม:</strong> <span id="finalScore">0</span></p>
-            <p><strong>🎯 ความแม่นยำ:</strong> <span id="finalAccuracy">100%</span></p>
-            <p><strong>🔥 Combo สูงสุด:</strong> x<span id="maxCombo">0</span></p>
-            <div id="newRecord" style="display: none; margin: 20px 0; padding: 15px; background: #ffd700; border-radius: 10px; font-size: 20px;">
-                🏆 สถิติใหม่! เก่งมาก!
+            <div class="level-complete-banner">
+                <h3>🎉 ผ่านด่านแล้ว!</h3>
+                <div class="star-rating" id="levelStars">⭐⭐⭐</div>
+                <p style="font-size: 24px; color: white; margin: 10px 0;">
+                    <span id="levelCompleteName">ด่าน 1</span> เสร็จสมบูรณ์!
+                </p>
             </div>
-            <button onclick="closeModal(); startGame();" class="success" style="margin-top: 20px;">
-                🔄 เล่นอีกครั้ง
+
+            <div class="level-stats">
+                <div class="level-stat-item">
+                    <div style="font-size: 14px; opacity: 0.8;">⏱️ เวลาที่ใช้</div>
+                    <div style="font-size: 24px; font-weight: bold;" id="levelTime">00:00</div>
+                </div>
+                <div class="level-stat-item">
+                    <div style="font-size: 14px; opacity: 0.8;">🏆 คะแนนด่าน</div>
+                    <div style="font-size: 24px; font-weight: bold;" id="levelScore">0</div>
+                </div>
+                <div class="level-stat-item">
+                    <div style="font-size: 14px; opacity: 0.8;">🎯 ความแม่นยำ</div>
+                    <div style="font-size: 24px; font-weight: bold;" id="levelAccuracy">100%</div>
+                </div>
+                <div class="level-stat-item">
+                    <div style="font-size: 14px; opacity: 0.8;">🔥 Combo สูงสุด</div>
+                    <div style="font-size: 24px; font-weight: bold;" id="levelCombo">0</div>
+                </div>
+            </div>
+
+            <div id="nextLevelBtn" style="margin-top: 20px;">
+                <button onclick="nextLevel()" class="success" style="font-size: 20px; padding: 20px 50px;">
+                    ➡️ ไปด่านถัดไป
+                </button>
+            </div>
+
+            <div id="gameCompleteBtn" style="margin-top: 20px; display: none;">
+                <h3 style="color: #28a745; margin: 20px 0;">🏆 ยินดีด้วย! คุณผ่านทุกด่านแล้ว!</h3>
+                <button onclick="viewFinalResults()" class="success" style="font-size: 20px; padding: 20px 50px;">
+                    📊 ดูผลรวม
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final Results Modal -->
+    <div id="finalResultsModal" class="modal">
+        <div class="modal-content">
+            <h2>🏆 สรุปผลการเล่นทั้งหมด</h2>
+            <div class="star-rating" id="finalStars">⭐⭐⭐</div>
+            
+            <div class="game-over-stats">
+                <h4>📊 สถิติรวม 3 ด่าน</h4>
+                <table>
+                    <tr>
+                        <td>🏆 คะแนนรวมทั้งหมด:</td>
+                        <td id="finalTotalScore">0</td>
+                    </tr>
+                    <tr>
+                        <td>⏱️ เวลารวมทั้งหมด:</td>
+                        <td id="finalTotalTime">00:00</td>
+                    </tr>
+                    <tr>
+                        <td>🎯 ความแม่นยำเฉลี่ย:</td>
+                        <td id="finalAvgAccuracy">0%</td>
+                    </tr>
+                    <tr>
+                        <td>🔥 Combo สูงสุด:</td>
+                        <td id="finalMaxCombo">0</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="game-over-stats">
+                <h4>📋 รายละเอียดแต่ละด่าน</h4>
+                <table id="levelDetailsTable">
+                    <!-- Will be filled by JavaScript -->
+                </table>
+            </div>
+
+            <div id="newRecordFinal" style="display: none; margin: 20px 0; padding: 15px; background: #ffd700; border-radius: 10px; font-size: 20px;">
+                🏆 สถิติใหม่! คุณเก่งมาก!
+            </div>
+
+            <button onclick="closeModal(); resetProgress();" class="success" style="margin-top: 20px;">
+                🔄 เล่นใหม่ทั้งหมด
             </button>
         </div>
     </div>
 
     <script>
+        // All 40 animal pairs grouped by levels
+        const allAnimals = {
+            level1: [ // สัตว์บก (10 pairs)
+                '🐶', '🐱', '🐭', '🐹', '🐰', 
+                '🦊', '🐻', '🐼', '🐨', '🐯'
+            ],
+            level2: [ // สัตว์น้ำ + สัตว์บินเพิ่ม (12 pairs)
+                '🐠', '🐟', '🐡', '🦈', '🐙', 
+                '🦑', '🦀', '🦞', '🐢', '🐳',
+                '🐬', '🦭'
+            ],
+            level3: [ // สัตว์ทั้งหมดรวม (18 pairs)
+                '🦁', '🐘', '🦒', '🦓', '🦍',
+                '🦧', '🐪', '🦘', '🦥', '🦦',
+                '🦨', '🦡', '🐊', '🐍', '🦎',
+                '🦖', '🦕', '🦅'
+            ]
+        };
+
+        // Level configurations
+        const levelConfigs = {
+            1: { 
+                name: 'ด่าน 1: สัตว์บก',
+                pairs: 10, 
+                timeLimit: 180, 
+                shuffle: false, 
+                pointsCorrect: 100, 
+                pointsWrong: -10,
+                gridColumns: 5
+            },
+            2: { 
+                name: 'ด่าน 2: สัตว์ทะเล',
+                pairs: 12, 
+                timeLimit: 240, 
+                shuffle: false, 
+                pointsCorrect: 150, 
+                pointsWrong: -15,
+                gridColumns: 6
+            },
+            3: { 
+                name: 'ด่าน 3: สัตว์ทั้งหมด',
+                pairs: 18, 
+                timeLimit: 300, 
+                shuffle: true, 
+                pointsCorrect: 200, 
+                pointsWrong: -20,
+                gridColumns: 8
+            }
+        };
+
         // Game State
+        let currentLevel = 1;
         let cards = [];
         let flippedCards = [];
         let matchedPairs = 0;
         let score = 0;
+        let totalGameScore = 0;
         let moves = 0;
         let correctMatches = 0;
         let startTime = null;
@@ -495,35 +732,31 @@
         let combo = 0;
         let maxCombo = 0;
         let hintsRemaining = 3;
-        let difficulty = 'easy';
-        let timeLimit = 0;
-
-        // Animal Emojis (10 pairs = 20 cards)
-        const animalEmojis = [
-            '🐶', '🐱', '🐭', '🐹', '🐰', 
-            '🦊', '🐻', '🐼', '🐨', '🐯'
-        ];
-
-        // Difficulty Settings
-        const difficulties = {
-            easy: { timeLimit: 0, shuffle: false, pointsCorrect: 100, pointsWrong: -10 },
-            medium: { timeLimit: 180, shuffle: false, pointsCorrect: 150, pointsWrong: -20 },
-            hard: { timeLimit: 120, shuffle: true, pointsCorrect: 200, pointsWrong: -30 }
-        };
+        let levelStats = [];
 
         // Best Score Storage
-        let bestScores = JSON.parse(localStorage.getItem('animalGameBestScores')) || {
-            easy: { time: Infinity, score: 0 },
-            medium: { time: Infinity, score: 0 },
-            hard: { time: Infinity, score: 0 }
+        let bestScores = JSON.parse(localStorage.getItem('animalGame3LevelsBest')) || {
+            totalScore: 0,
+            totalTime: Infinity,
+            avgAccuracy: 0
         };
 
         // Initialize Game
         function initGame() {
-            cards = [...animalEmojis, ...animalEmojis];
+            const config = levelConfigs[currentLevel];
+            const levelKey = `level${currentLevel}`;
+            const animalSet = allAnimals[levelKey];
+            
+            cards = [...animalSet, ...animalSet];
             shuffleArray(cards);
+            
+            // Update grid columns based on level
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.style.gridTemplateColumns = `repeat(${config.gridColumns}, 1fr)`;
+            
             renderCards();
             updateStats();
+            updateLevelInfo();
             displayBestScore();
         }
 
@@ -563,7 +796,6 @@
             if (card.classList.contains('matched')) return;
             if (flippedCards.length >= 2) return;
 
-            // Start timer on first flip
             if (!startTime) {
                 startTime = Date.now();
                 startTimer();
@@ -583,9 +815,9 @@
             const [card1, card2] = flippedCards;
             const emoji1 = card1.dataset.emoji;
             const emoji2 = card2.dataset.emoji;
+            const config = levelConfigs[currentLevel];
 
             if (emoji1 === emoji2) {
-                // Match!
                 setTimeout(() => {
                     card1.classList.add('matched');
                     card2.classList.add('matched');
@@ -594,36 +826,33 @@
                     combo++;
                     maxCombo = Math.max(maxCombo, combo);
 
-                    // Calculate score with combo
-                    const basePoints = difficulties[difficulty].pointsCorrect;
+                    const basePoints = config.pointsCorrect;
                     const comboBonus = combo > 1 ? (combo - 1) * 50 : 0;
                     score += basePoints + comboBonus;
+                    totalGameScore += basePoints + comboBonus;
 
-                    // Show combo
                     if (combo > 1) {
                         showCombo(comboBonus);
                     }
 
                     flippedCards = [];
                     updateStats();
+                    updateProgress();
 
-                    // Check victory
-                    if (matchedPairs === 10) {
-                        victory();
+                    if (matchedPairs === config.pairs) {
+                        levelComplete();
                     }
 
-                    // Shuffle cards in hard mode
-                    if (difficulty === 'hard' && matchedPairs < 10) {
+                    if (config.shuffle && matchedPairs < config.pairs) {
                         setTimeout(shuffleUnmatchedCards, 1000);
                     }
                 }, 500);
             } else {
-                // No match
                 setTimeout(() => {
                     card1.classList.remove('flipped');
                     card2.classList.remove('flipped');
-                    score += difficulties[difficulty].pointsWrong;
-                    score = Math.max(0, score); // Don't go below 0
+                    score += config.pointsWrong;
+                    totalGameScore = Math.max(0, totalGameScore + config.pointsWrong);
                     combo = 0;
                     hideCombo();
                     flippedCards = [];
@@ -650,30 +879,27 @@
             });
         }
 
-        // Show Combo
+        // Show/Hide Combo
         function showCombo(bonus) {
             const comboMeter = document.getElementById('comboMeter');
-            const comboValue = document.getElementById('comboValue');
-            const comboBonus = document.getElementById('comboBonus');
-            comboValue.textContent = combo;
-            comboBonus.textContent = bonus;
+            document.getElementById('comboValue').textContent = combo;
+            document.getElementById('comboBonus').textContent = bonus;
             comboMeter.classList.add('show');
         }
 
-        // Hide Combo
         function hideCombo() {
-            const comboMeter = document.getElementById('comboMeter');
-            comboMeter.classList.remove('show');
+            document.getElementById('comboMeter').classList.remove('show');
         }
 
         // Start Timer
         function startTimer() {
+            const config = levelConfigs[currentLevel];
             timerInterval = setInterval(() => {
                 if (!isPaused && startTime) {
                     const elapsed = Date.now() - startTime;
                     const seconds = Math.floor(elapsed / 1000);
                     
-                    if (timeLimit > 0 && seconds >= timeLimit) {
+                    if (config.timeLimit > 0 && seconds >= config.timeLimit) {
                         gameOver();
                         return;
                     }
@@ -688,23 +914,41 @@
 
         // Update Stats
         function updateStats() {
+            const config = levelConfigs[currentLevel];
             document.getElementById('score').textContent = score;
-            document.getElementById('matched').textContent = `${matchedPairs}/10`;
+            document.getElementById('totalGameScore').textContent = totalGameScore;
+            document.getElementById('matched').textContent = `${matchedPairs}/${config.pairs}`;
             
             const accuracy = moves > 0 ? Math.round((correctMatches / moves) * 100) : 100;
             document.getElementById('accuracy').textContent = `${accuracy}%`;
         }
 
+        // Update Level Info
+        function updateLevelInfo() {
+            const config = levelConfigs[currentLevel];
+            document.getElementById('levelBadge').textContent = `🌟 ด่าน ${currentLevel}/3`;
+            document.getElementById('levelTitle').textContent = config.name + ` (${config.pairs} คู่)`;
+        }
+
+        // Update Progress
+        function updateProgress() {
+            const config = levelConfigs[currentLevel];
+            const progress = (matchedPairs / config.pairs) * 100;
+            const fill = document.getElementById('progressFill');
+            fill.style.width = `${progress}%`;
+            fill.textContent = `${Math.round(progress)}%`;
+        }
+
         // Display Best Score
         function displayBestScore() {
-            const best = bestScores[difficulty];
-            if (best.time !== Infinity) {
-                const minutes = Math.floor(best.time / 60);
-                const seconds = best.time % 60;
+            const best = bestScores;
+            if (best.totalScore > 0) {
+                const minutes = Math.floor(best.totalTime / 60);
+                const seconds = best.totalTime % 60;
                 const timeStr = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
                 
                 document.getElementById('bestTime').textContent = timeStr;
-                document.getElementById('bestPoints').textContent = best.score;
+                document.getElementById('bestPoints').textContent = best.totalScore;
                 document.getElementById('bestScore').style.display = 'block';
             } else {
                 document.getElementById('bestScore').style.display = 'none';
@@ -723,8 +967,6 @@
             maxCombo = 0;
             hintsRemaining = 3;
             clearInterval(timerInterval);
-
-            timeLimit = difficulties[difficulty].timeLimit;
 
             document.getElementById('timer').textContent = '00:00';
             document.getElementById('hintCount').textContent = hintsRemaining;
@@ -783,23 +1025,12 @@
             }
 
             score = Math.max(0, score - 50);
+            totalGameScore = Math.max(0, totalGameScore - 50);
             updateStats();
         }
 
-        // Set Difficulty
-        function setDifficulty(level) {
-            difficulty = level;
-
-            document.getElementById('easyBtn').classList.remove('active');
-            document.getElementById('mediumBtn').classList.remove('active');
-            document.getElementById('hardBtn').classList.remove('active');
-            document.getElementById(level + 'Btn').classList.add('active');
-
-            displayBestScore();
-        }
-
-        // Victory
-        function victory() {
+        // Level Complete
+        function levelComplete() {
             clearInterval(timerInterval);
 
             const finalTime = document.getElementById('timer').textContent;
@@ -807,14 +1038,14 @@
             const [minutes, seconds] = finalTime.split(':').map(Number);
             const totalSeconds = minutes * 60 + seconds;
 
-            // Check for new record
-            let isNewRecord = false;
-            const currentBest = bestScores[difficulty];
-            if (totalSeconds < currentBest.time || (totalSeconds === currentBest.time && score > currentBest.score)) {
-                bestScores[difficulty] = { time: totalSeconds, score: score };
-                localStorage.setItem('animalGameBestScores', JSON.stringify(bestScores));
-                isNewRecord = true;
-            }
+            // Save level stats
+            levelStats.push({
+                level: currentLevel,
+                time: totalSeconds,
+                score: score,
+                accuracy: parseInt(accuracy),
+                combo: maxCombo
+            });
 
             // Calculate stars
             let stars = '⭐';
@@ -822,30 +1053,116 @@
             if (acc >= 80 && combo >= 3) stars = '⭐⭐';
             if (acc >= 95 && combo >= 5) stars = '⭐⭐⭐';
 
-            document.getElementById('finalTime').textContent = finalTime;
-            document.getElementById('finalScore').textContent = score;
-            document.getElementById('finalAccuracy').textContent = accuracy;
-            document.getElementById('maxCombo').textContent = maxCombo;
-            document.getElementById('starRating').textContent = stars;
-            document.getElementById('newRecord').style.display = isNewRecord ? 'block' : 'none';
-            document.getElementById('victoryModal').classList.add('show');
+            // Show level complete modal
+            document.getElementById('levelStars').textContent = stars;
+            document.getElementById('levelCompleteName').textContent = levelConfigs[currentLevel].name;
+            document.getElementById('levelTime').textContent = finalTime;
+            document.getElementById('levelScore').textContent = score;
+            document.getElementById('levelAccuracy').textContent = accuracy;
+            document.getElementById('levelCombo').textContent = maxCombo;
+
+            if (currentLevel < 3) {
+                document.getElementById('nextLevelBtn').style.display = 'block';
+                document.getElementById('gameCompleteBtn').style.display = 'none';
+            } else {
+                document.getElementById('nextLevelBtn').style.display = 'none';
+                document.getElementById('gameCompleteBtn').style.display = 'block';
+            }
+
+            document.getElementById('levelCompleteModal').classList.add('show');
+        }
+
+        // Next Level
+        function nextLevel() {
+            closeModal();
+            currentLevel++;
+            hintsRemaining = 3; // Reset hints for new level
+            startGame();
+        }
+
+        // View Final Results
+        function viewFinalResults() {
+            closeModal();
+
+            // Calculate totals
+            const totalTime = levelStats.reduce((sum, stat) => sum + stat.time, 0);
+            const avgAccuracy = Math.round(levelStats.reduce((sum, stat) => sum + stat.accuracy, 0) / levelStats.length);
+            const maxComboAll = Math.max(...levelStats.map(stat => stat.combo));
+
+            // Check for new record
+            let isNewRecord = false;
+            if (totalGameScore > bestScores.totalScore || 
+                (totalGameScore === bestScores.totalScore && totalTime < bestScores.totalTime)) {
+                bestScores = {
+                    totalScore: totalGameScore,
+                    totalTime: totalTime,
+                    avgAccuracy: avgAccuracy
+                };
+                localStorage.setItem('animalGame3LevelsBest', JSON.stringify(bestScores));
+                isNewRecord = true;
+            }
+
+            // Calculate final stars
+            let finalStars = '⭐';
+            if (avgAccuracy >= 80 && totalGameScore >= 3000) finalStars = '⭐⭐';
+            if (avgAccuracy >= 95 && totalGameScore >= 4000) finalStars = '⭐⭐⭐';
+
+            // Update final results modal
+            const minutes = Math.floor(totalTime / 60);
+            const seconds = totalTime % 60;
+            const timeStr = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+            document.getElementById('finalStars').textContent = finalStars;
+            document.getElementById('finalTotalScore').textContent = totalGameScore;
+            document.getElementById('finalTotalTime').textContent = timeStr;
+            document.getElementById('finalAvgAccuracy').textContent = `${avgAccuracy}%`;
+            document.getElementById('finalMaxCombo').textContent = maxComboAll;
+            document.getElementById('newRecordFinal').style.display = isNewRecord ? 'block' : 'none';
+
+            // Fill level details table
+            const table = document.getElementById('levelDetailsTable');
+            table.innerHTML = '';
+            levelStats.forEach((stat, index) => {
+                const m = Math.floor(stat.time / 60);
+                const s = stat.time % 60;
+                const t = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                
+                table.innerHTML += `
+                    <tr>
+                        <td>${levelConfigs[stat.level].name}</td>
+                        <td>${t} | ${stat.score} คะแนน | ${stat.accuracy}%</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('finalResultsModal').classList.add('show');
+        }
+
+        // Reset Progress
+        function resetProgress() {
+            currentLevel = 1;
+            totalGameScore = 0;
+            levelStats = [];
+            closeModal();
+            startGame();
         }
 
         // Game Over
         function gameOver() {
             clearInterval(timerInterval);
-            alert('⏰ หมดเวลา! 😢 ลองใหม่อีกครั้งนะ');
+            alert('⏰ หมดเวลา! ลองใหม่อีกครั้ง');
             startGame();
         }
 
         // Close Modal
         function closeModal() {
-            document.getElementById('victoryModal').classList.remove('show');
+            document.getElementById('levelCompleteModal').classList.remove('show');
+            document.getElementById('finalResultsModal').classList.remove('show');
         }
 
         // Initialize on load
         window.addEventListener('DOMContentLoaded', () => {
-            initGame();
+            startGame();
         });
     </script>
 </body>

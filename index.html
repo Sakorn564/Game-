@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมจับคู่สัตว์ - Animal Memory Game | WD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', 'Tahoma', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 42px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 18px;
+        }
+
+        .wd-logo {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            font-size: 36px;
+            font-weight: bold;
+            color: rgba(255,255,255,0.9);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+            perspective: 1000px;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            position: relative;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card.matched {
+            animation: matchAnimation 0.6s ease;
+            pointer-events: none;
+        }
+
+        @keyframes matchAnimation {
+            0%, 100% { transform: rotateY(180deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.1); }
+        }
+
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 64px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 48px;
+        }
+
+        .card-back {
+            background: white;
+            transform: rotateY(180deg);
+            border: 3px solid #e0e0e0;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 18px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        button.success {
+            background: #28a745;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        button.success:hover {
+            background: #218838;
+        }
+
+        button.danger {
+            background: #dc3545;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        button.danger:hover {
+            background: #c82333;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .difficulty {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .difficulty button {
+            padding: 10px 25px;
+            font-size: 16px;
+            margin: 5px;
+        }
+
+        .difficulty button.active {
+            background: #28a745;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            animation: scaleUp 0.3s ease;
+        }
+
+        @keyframes scaleUp {
+            from { transform: scale(0.8); }
+            to { transform: scale(1); }
+        }
+
+        .modal-content h2 {
+            color: #667eea;
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            font-size: 20px;
+            color: #666;
+            margin: 10px 0;
+        }
+
+        .modal-content .star-rating {
+            font-size: 48px;
+            margin: 20px 0;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions li {
+            padding: 8px 0;
+            color: #333;
+        }
+
+        .instructions li::before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .game-board {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 10px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .card-front,
+            .card-back {
+                font-size: 48px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .wd-logo {
+                font-size: 24px;
+                top: 20px;
+                right: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-board {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+            }
+
+            .card-front,
+            .card-back {
+                font-size: 32px;
+            }
+        }
+
+        .combo-meter {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border-radius: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #e65100;
+            display: none;
+        }
+
+        .combo-meter.show {
+            display: block;
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .hint-button {
+            background: #ff9800;
+        }
+
+        .hint-button:hover {
+            background: #f57c00;
+        }
+
+        .best-score {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #e65100;
+        }
+    </style>
+</head>
+<body>
+    <div class="wd-logo">🆆🅳</div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🐾 เกมจับคู่สัตว์</h1>
+            <div class="subtitle">Animal Memory Matching Game - Western Digital</div>
+        </div>
+
+        <div class="best-score" id="bestScore" style="display: none;">
+            🏆 สถิติที่ดีที่สุด: <span id="bestTime">00:00</span> | คะแนน: <span id="bestPoints">0</span>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">⏱️ เวลา</div>
+                <div class="stat-value" id="timer">00:00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🏆 คะแนน</div>
+                <div class="stat-value" id="score">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">✅ จับคู่แล้ว</div>
+                <div class="stat-value" id="matched">0/10</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🎯 ความแม่นยำ</div>
+                <div class="stat-value" id="accuracy">100%</div>
+            </div>
+        </div>
+
+        <div id="comboMeter" class="combo-meter">
+            🔥 Combo x<span id="comboValue">0</span>! +<span id="comboBonus">0</span> คะแนน
+        </div>
+
+        <div id="gameBoard" class="game-board">
+            <!-- Cards will be generated here -->
+        </div>
+
+        <div class="controls">
+            <button onclick="startGame()" class="success">
+                ▶️ เริ่มเกมใหม่
+            </button>
+            <button onclick="pauseGame()" id="pauseBtn">
+                ⏸️ หยุดชั่วคราว
+            </button>
+            <button onclick="showHint()" class="hint-button" id="hintBtn">
+                💡 ใบ้ (เหลือ <span id="hintCount">3</span>)
+            </button>
+        </div>
+
+        <div class="difficulty">
+            <strong>ระดับความยาก:</strong>
+            <button onclick="setDifficulty('easy')" class="active" id="easyBtn">😊 ง่าย</button>
+            <button onclick="setDifficulty('medium')" id="mediumBtn">🤔 ปานกลาง</button>
+            <button onclick="setDifficulty('hard')" id="hardBtn">😈 ยาก</button>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 วิธีเล่น:</h3>
+            <ul>
+                <li>คลิกเปิดการ์ดทีละ 2 ใบเพื่อหาคู่สัตว์ที่ตรงกัน</li>
+                <li>จับคู่ได้ถูก = ได้คะแนน 🎉, ผิด = ลดคะแนน 😢</li>
+                <li>จับคู่ติดต่อกัน = Combo! คูณคะแนนเพิ่ม 🔥</li>
+                <li>จับคู่ให้ครบทั้ง 10 คู่ให้เร็วที่สุด</li>
+                <li><strong>ระดับความยาก:</strong>
+                    <ul style="margin-top: 5px; padding-left: 20px;">
+                        <li>😊 ง่าย: ไม่จำกัดเวลา, ได้ 100 คะแนน/คู่</li>
+                        <li>🤔 ปานกลาง: จำกัด 3 นาที, ได้ 150 คะแนน/คู่</li>
+                        <li>😈 ยาก: จำกัด 2 นาที, การ์ดสลับที่, ได้ 200 คะแนน/คู่</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div id="victoryModal" class="modal">
+        <div class="modal-content">
+            <h2>🎉 ยินดีด้วย!</h2>
+            <div class="star-rating" id="starRating">⭐⭐⭐</div>
+            <p style="font-size: 24px; margin: 20px 0;">
+                <strong>คุณจับคู่สัตว์ครบทุกตัวแล้ว!</strong>
+            </p>
+            <p><strong>⏱️ เวลาที่ใช้:</strong> <span id="finalTime">00:00</span></p>
+            <p><strong>🏆 คะแนนรวม:</strong> <span id="finalScore">0</span></p>
+            <p><strong>🎯 ความแม่นยำ:</strong> <span id="finalAccuracy">100%</span></p>
+            <p><strong>🔥 Combo สูงสุด:</strong> x<span id="maxCombo">0</span></p>
+            <div id="newRecord" style="display: none; margin: 20px 0; padding: 15px; background: #ffd700; border-radius: 10px; font-size: 20px;">
+                🏆 สถิติใหม่! เก่งมาก!
+            </div>
+            <button onclick="closeModal(); startGame();" class="success" style="margin-top: 20px;">
+                🔄 เล่นอีกครั้ง
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let score = 0;
+        let moves = 0;
+        let correctMatches = 0;
+        let startTime = null;
+        let timerInterval = null;
+        let isPaused = false;
+        let combo = 0;
+        let maxCombo = 0;
+        let hintsRemaining = 3;
+        let difficulty = 'easy';
+        let timeLimit = 0;
+
+        // Animal Emojis (10 pairs = 20 cards)
+        const animalEmojis = [
+            '🐶', '🐱', '🐭', '🐹', '🐰', 
+            '🦊', '🐻', '🐼', '🐨', '🐯'
+        ];
+
+        // Difficulty Settings
+        const difficulties = {
+            easy: { timeLimit: 0, shuffle: false, pointsCorrect: 100, pointsWrong: -10 },
+            medium: { timeLimit: 180, shuffle: false, pointsCorrect: 150, pointsWrong: -20 },
+            hard: { timeLimit: 120, shuffle: true, pointsCorrect: 200, pointsWrong: -30 }
+        };
+
+        // Best Score Storage
+        let bestScores = JSON.parse(localStorage.getItem('animalGameBestScores')) || {
+            easy: { time: Infinity, score: 0 },
+            medium: { time: Infinity, score: 0 },
+            hard: { time: Infinity, score: 0 }
+        };
+
+        // Initialize Game
+        function initGame() {
+            cards = [...animalEmojis, ...animalEmojis];
+            shuffleArray(cards);
+            renderCards();
+            updateStats();
+            displayBestScore();
+        }
+
+        // Shuffle Array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Render Cards
+        function renderCards() {
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.innerHTML = '';
+
+            cards.forEach((emoji, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.index = index;
+                card.dataset.emoji = emoji;
+                
+                card.innerHTML = `
+                    <div class="card-front">🐾</div>
+                    <div class="card-back">${emoji}</div>
+                `;
+
+                card.addEventListener('click', () => flipCard(card));
+                gameBoard.appendChild(card);
+            });
+        }
+
+        // Flip Card
+        function flipCard(card) {
+            if (isPaused) return;
+            if (card.classList.contains('flipped')) return;
+            if (card.classList.contains('matched')) return;
+            if (flippedCards.length >= 2) return;
+
+            // Start timer on first flip
+            if (!startTime) {
+                startTime = Date.now();
+                startTimer();
+            }
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                moves++;
+                checkMatch();
+            }
+        }
+
+        // Check Match
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            const emoji1 = card1.dataset.emoji;
+            const emoji2 = card2.dataset.emoji;
+
+            if (emoji1 === emoji2) {
+                // Match!
+                setTimeout(() => {
+                    card1.classList.add('matched');
+                    card2.classList.add('matched');
+                    matchedPairs++;
+                    correctMatches++;
+                    combo++;
+                    maxCombo = Math.max(maxCombo, combo);
+
+                    // Calculate score with combo
+                    const basePoints = difficulties[difficulty].pointsCorrect;
+                    const comboBonus = combo > 1 ? (combo - 1) * 50 : 0;
+                    score += basePoints + comboBonus;
+
+                    // Show combo
+                    if (combo > 1) {
+                        showCombo(comboBonus);
+                    }
+
+                    flippedCards = [];
+                    updateStats();
+
+                    // Check victory
+                    if (matchedPairs === 10) {
+                        victory();
+                    }
+
+                    // Shuffle cards in hard mode
+                    if (difficulty === 'hard' && matchedPairs < 10) {
+                        setTimeout(shuffleUnmatchedCards, 1000);
+                    }
+                }, 500);
+            } else {
+                // No match
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    score += difficulties[difficulty].pointsWrong;
+                    score = Math.max(0, score); // Don't go below 0
+                    combo = 0;
+                    hideCombo();
+                    flippedCards = [];
+                    updateStats();
+                }, 1000);
+            }
+        }
+
+        // Shuffle Unmatched Cards
+        function shuffleUnmatchedCards() {
+            const allCards = document.querySelectorAll('.card');
+            const unmatchedCards = Array.from(allCards).filter(card => !card.classList.contains('matched'));
+            
+            const positions = unmatchedCards.map(card => ({
+                index: card.dataset.index,
+                emoji: card.dataset.emoji
+            }));
+
+            shuffleArray(positions);
+
+            unmatchedCards.forEach((card, i) => {
+                card.dataset.emoji = positions[i].emoji;
+                card.querySelector('.card-back').textContent = positions[i].emoji;
+            });
+        }
+
+        // Show Combo
+        function showCombo(bonus) {
+            const comboMeter = document.getElementById('comboMeter');
+            const comboValue = document.getElementById('comboValue');
+            const comboBonus = document.getElementById('comboBonus');
+            comboValue.textContent = combo;
+            comboBonus.textContent = bonus;
+            comboMeter.classList.add('show');
+        }
+
+        // Hide Combo
+        function hideCombo() {
+            const comboMeter = document.getElementById('comboMeter');
+            comboMeter.classList.remove('show');
+        }
+
+        // Start Timer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (!isPaused && startTime) {
+                    const elapsed = Date.now() - startTime;
+                    const seconds = Math.floor(elapsed / 1000);
+                    
+                    if (timeLimit > 0 && seconds >= timeLimit) {
+                        gameOver();
+                        return;
+                    }
+
+                    const minutes = Math.floor(seconds / 60);
+                    const secs = seconds % 60;
+                    document.getElementById('timer').textContent = 
+                        `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        // Update Stats
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('matched').textContent = `${matchedPairs}/10`;
+            
+            const accuracy = moves > 0 ? Math.round((correctMatches / moves) * 100) : 100;
+            document.getElementById('accuracy').textContent = `${accuracy}%`;
+        }
+
+        // Display Best Score
+        function displayBestScore() {
+            const best = bestScores[difficulty];
+            if (best.time !== Infinity) {
+                const minutes = Math.floor(best.time / 60);
+                const seconds = best.time % 60;
+                const timeStr = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                
+                document.getElementById('bestTime').textContent = timeStr;
+                document.getElementById('bestPoints').textContent = best.score;
+                document.getElementById('bestScore').style.display = 'block';
+            } else {
+                document.getElementById('bestScore').style.display = 'none';
+            }
+        }
+
+        // Start Game
+        function startGame() {
+            matchedPairs = 0;
+            score = 0;
+            moves = 0;
+            correctMatches = 0;
+            startTime = null;
+            isPaused = false;
+            combo = 0;
+            maxCombo = 0;
+            hintsRemaining = 3;
+            clearInterval(timerInterval);
+
+            timeLimit = difficulties[difficulty].timeLimit;
+
+            document.getElementById('timer').textContent = '00:00';
+            document.getElementById('hintCount').textContent = hintsRemaining;
+            document.getElementById('pauseBtn').textContent = '⏸️ หยุดชั่วคราว';
+            document.getElementById('hintBtn').disabled = false;
+            hideCombo();
+
+            initGame();
+        }
+
+        // Pause Game
+        function pauseGame() {
+            isPaused = !isPaused;
+            document.getElementById('pauseBtn').textContent = isPaused ? 
+                '▶️ เล่นต่อ' : '⏸️ หยุดชั่วคราว';
+        }
+
+        // Show Hint
+        function showHint() {
+            if (hintsRemaining <= 0) return;
+            if (isPaused) return;
+
+            hintsRemaining--;
+            document.getElementById('hintCount').textContent = hintsRemaining;
+
+            if (hintsRemaining === 0) {
+                document.getElementById('hintBtn').disabled = true;
+            }
+
+            const allCards = Array.from(document.querySelectorAll('.card'));
+            const unmatchedCards = allCards.filter(card => !card.classList.contains('matched'));
+
+            const emojiGroups = {};
+            unmatchedCards.forEach(card => {
+                const emoji = card.dataset.emoji;
+                if (!emojiGroups[emoji]) {
+                    emojiGroups[emoji] = [];
+                }
+                emojiGroups[emoji].push(card);
+            });
+
+            for (const emoji in emojiGroups) {
+                if (emojiGroups[emoji].length >= 2) {
+                    const [card1, card2] = emojiGroups[emoji];
+                    
+                    card1.style.border = '4px solid #ffc107';
+                    card2.style.border = '4px solid #ffc107';
+
+                    setTimeout(() => {
+                        card1.style.border = '';
+                        card2.style.border = '';
+                    }, 2000);
+
+                    break;
+                }
+            }
+
+            score = Math.max(0, score - 50);
+            updateStats();
+        }
+
+        // Set Difficulty
+        function setDifficulty(level) {
+            difficulty = level;
+
+            document.getElementById('easyBtn').classList.remove('active');
+            document.getElementById('mediumBtn').classList.remove('active');
+            document.getElementById('hardBtn').classList.remove('active');
+            document.getElementById(level + 'Btn').classList.add('active');
+
+            displayBestScore();
+        }
+
+        // Victory
+        function victory() {
+            clearInterval(timerInterval);
+
+            const finalTime = document.getElementById('timer').textContent;
+            const accuracy = document.getElementById('accuracy').textContent;
+            const [minutes, seconds] = finalTime.split(':').map(Number);
+            const totalSeconds = minutes * 60 + seconds;
+
+            // Check for new record
+            let isNewRecord = false;
+            const currentBest = bestScores[difficulty];
+            if (totalSeconds < currentBest.time || (totalSeconds === currentBest.time && score > currentBest.score)) {
+                bestScores[difficulty] = { time: totalSeconds, score: score };
+                localStorage.setItem('animalGameBestScores', JSON.stringify(bestScores));
+                isNewRecord = true;
+            }
+
+            // Calculate stars
+            let stars = '⭐';
+            const acc = parseInt(accuracy);
+            if (acc >= 80 && combo >= 3) stars = '⭐⭐';
+            if (acc >= 95 && combo >= 5) stars = '⭐⭐⭐';
+
+            document.getElementById('finalTime').textContent = finalTime;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalAccuracy').textContent = accuracy;
+            document.getElementById('maxCombo').textContent = maxCombo;
+            document.getElementById('starRating').textContent = stars;
+            document.getElementById('newRecord').style.display = isNewRecord ? 'block' : 'none';
+            document.getElementById('victoryModal').classList.add('show');
+        }
+
+        // Game Over
+        function gameOver() {
+            clearInterval(timerInterval);
+            alert('⏰ หมดเวลา! 😢 ลองใหม่อีกครั้งนะ');
+            startGame();
+        }
+
+        // Close Modal
+        function closeModal() {
+            document.getElementById('victoryModal').classList.remove('show');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initGame();
+        });
+    </script>
+</body>
+</html>
